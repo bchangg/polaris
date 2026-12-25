@@ -85,6 +85,60 @@ pub fn update(connection: &mut Connection, id: &str, changes: &TicketChanges) ->
     Ok(ticket)
 }
 
+/// Puts a ticket at a place in a column, counting from 0 without the ticket itself.
+/// A place past the end means the bottom.
+pub fn move_to(
+    connection: &mut Connection,
+    id: &str,
+    column_id: &str,
+    index: usize,
+) -> AppResult<()> {
+    let transaction = connection.transaction()?;
+    let project_id = |sql: &str, id: &str, missing: &str| -> AppResult<String> {
+        transaction
+            .query_row(sql, [id], |row| row.get(0))
+            .optional()?
+            .ok_or_else(|| AppError::Invalid(missing.into()))
+    };
+    let ticket_project = project_id(
+        "SELECT project_id FROM tickets WHERE id = ?1",
+        id,
+        "That ticket no longer exists.",
+    )?;
+    let column_project = project_id(
+        "SELECT project_id FROM columns WHERE id = ?1",
+        column_id,
+        "That column no longer exists.",
+    )?;
+    if ticket_project != column_project {
+        return Err(AppError::Invalid(
+            "A ticket can't move to another project.".into(),
+        ));
+    }
+
+    let mut ids = transaction
+        .prepare(
+            "SELECT id FROM tickets WHERE column_id = ?1 AND id != ?2 ORDER BY position, number",
+        )?
+        .query_map([column_id, id], |row| row.get(0))?
+        .collect::<Result<Vec<String>, _>>()?;
+    ids.insert(index.min(ids.len()), id.into());
+
+    transaction.execute(
+        "UPDATE tickets SET column_id = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = ?1",
+        [id, column_id],
+    )?;
+    for (position, id) in (0i64..).zip(&ids) {
+        transaction.execute(
+            "UPDATE tickets SET position = ?2 WHERE id = ?1",
+            params![id, position],
+        )?;
+    }
+    transaction.commit()?;
+    Ok(())
+}
+
 pub fn delete(connection: &Connection, id: &str) -> AppResult<()> {
     connection.execute("DELETE FROM tickets WHERE id = ?1", [id])?;
     Ok(())
@@ -224,5 +278,125 @@ mod tests {
         let mut connection = db::open_in_memory();
         let error = update(&mut connection, "missing", &changes("a", vec![])).unwrap_err();
         assert_eq!(error.to_string(), "That ticket no longer exists.");
+    }
+
+    /// Adds a ticket for each title and returns their IDs, top to bottom.
+    fn add_tickets(connection: &mut Connection, column: &str, titles: &[&str]) -> Vec<String> {
+        titles
+            .iter()
+            .map(|title| create(connection, column, title).unwrap().id)
+            .collect()
+    }
+
+    /// The titles in a column, top to bottom.
+    fn titles(connection: &Connection, project: &str, column: &str) -> Vec<String> {
+        list(connection, project)
+            .unwrap()
+            .into_iter()
+            .filter(|ticket| ticket.column_id == column)
+            .map(|ticket| ticket.title)
+            .collect()
+    }
+
+    #[test]
+    fn moves_a_ticket_up_and_down_its_column() {
+        let mut connection = db::open_in_memory();
+        let (project, column) = add_project(&mut connection, "APP");
+        let ids = add_tickets(&mut connection, &column, &["a", "b", "c"]);
+
+        move_to(&mut connection, &ids[0], &column, 1).unwrap();
+        assert_eq!(titles(&connection, &project, &column), ["b", "a", "c"]);
+        move_to(&mut connection, &ids[2], &column, 0).unwrap();
+        assert_eq!(titles(&connection, &project, &column), ["c", "b", "a"]);
+    }
+
+    #[test]
+    fn moves_a_ticket_to_any_place_in_another_column() {
+        // An index past the end means the bottom.
+        for (index, expected) in [
+            (0, ["x", "a", "b"]),
+            (1, ["a", "x", "b"]),
+            (2, ["a", "b", "x"]),
+            (99, ["a", "b", "x"]),
+        ] {
+            let mut connection = db::open_in_memory();
+            let (project, from) = add_project(&mut connection, "APP");
+            let to = columns::repository::list(&connection, &project).unwrap()[1]
+                .id
+                .clone();
+            let ids = add_tickets(&mut connection, &from, &["x", "y"]);
+            add_tickets(&mut connection, &to, &["a", "b"]);
+
+            move_to(&mut connection, &ids[0], &to, index).unwrap();
+            assert_eq!(titles(&connection, &project, &to), expected);
+            assert_eq!(titles(&connection, &project, &from), ["y"]);
+        }
+    }
+
+    #[test]
+    fn moves_a_ticket_into_an_empty_column() {
+        let mut connection = db::open_in_memory();
+        let (project, from) = add_project(&mut connection, "APP");
+        let to = columns::repository::list(&connection, &project).unwrap()[1]
+            .id
+            .clone();
+        let ids = add_tickets(&mut connection, &from, &["a"]);
+
+        move_to(&mut connection, &ids[0], &to, 0).unwrap();
+        assert_eq!(titles(&connection, &project, &to), ["a"]);
+        assert!(titles(&connection, &project, &from).is_empty());
+    }
+
+    #[test]
+    fn a_new_ticket_still_goes_to_the_bottom_after_a_move() {
+        let mut connection = db::open_in_memory();
+        let (project, column) = add_project(&mut connection, "APP");
+        let ids = add_tickets(&mut connection, &column, &["a", "b"]);
+
+        move_to(&mut connection, &ids[0], &column, 1).unwrap();
+        add_tickets(&mut connection, &column, &["c"]);
+        assert_eq!(titles(&connection, &project, &column), ["b", "a", "c"]);
+    }
+
+    #[test]
+    fn a_refused_move_changes_nothing() {
+        let mut connection = db::open_in_memory();
+        let (project, column) = add_project(&mut connection, "ONE");
+        let (_, elsewhere) = add_project(&mut connection, "TWO");
+        let ids = add_tickets(&mut connection, &column, &["a", "b"]);
+
+        for (id, column_id, message) in [
+            ("missing", column.as_str(), "That ticket no longer exists."),
+            (&ids[0], "missing", "That column no longer exists."),
+            (
+                &ids[0],
+                elsewhere.as_str(),
+                "A ticket can't move to another project.",
+            ),
+        ] {
+            let error = move_to(&mut connection, id, column_id, 1).unwrap_err();
+            assert_eq!(error.to_string(), message);
+            assert_eq!(titles(&connection, &project, &column), ["a", "b"]);
+        }
+    }
+
+    #[test]
+    fn only_the_moved_ticket_counts_as_updated() {
+        let mut connection = db::open_in_memory();
+        let (_, column) = add_project(&mut connection, "APP");
+        let ids = add_tickets(&mut connection, &column, &["a", "b"]);
+        connection
+            .execute("UPDATE tickets SET updated_at = 'before'", [])
+            .unwrap();
+
+        move_to(&mut connection, &ids[0], &column, 1).unwrap();
+        let unchanged: Vec<String> = connection
+            .prepare("SELECT id FROM tickets WHERE updated_at = 'before'")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(unchanged, [ids[1].clone()]);
     }
 }
