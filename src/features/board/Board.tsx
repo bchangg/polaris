@@ -50,6 +50,8 @@ export function Board({ project }: { project: Project }) {
       )}
       <TicketDragArea
         tickets={tickets}
+        columns={columns}
+        projectKey={project.key}
         onMove={moveTicket}
         renderCard={(ticket) => <TicketCard {...cardProps(ticket)} />}
       >

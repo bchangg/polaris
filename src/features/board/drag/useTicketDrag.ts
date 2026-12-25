@@ -1,9 +1,8 @@
 import {
-  type Active,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
-  type Over,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -11,7 +10,8 @@ import {
 import { useState } from "react";
 import { moveTicket, type TicketMove } from "../../tickets/moveTicket";
 import type { Ticket } from "../../tickets/ticket";
-import { findLanding } from "./findLanding";
+import { findLandingOn } from "./findLanding";
+import { ticketKeyboardCoordinates } from "./ticketKeyboardCoordinates";
 
 /** Follows a ticket being dragged, and calls `onMove` if it is dropped somewhere new. */
 export function useTicketDrag(
@@ -27,17 +27,16 @@ export function useTicketDrag(
   // A few pixels of movement tell a drag from a click.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: ticketKeyboardCoordinates,
+      // Enter is left out of `start` because it opens the ticket.
+      keyboardCodes: {
+        start: ["Space"],
+        cancel: ["Escape"],
+        end: ["Space", "Enter", "Tab"],
+      },
+    }),
   );
-
-  function landingOn(active: Active, over: Over) {
-    const top = active.rect.current.translated?.top ?? 0;
-    return findLanding(
-      shownTickets,
-      String(active.id),
-      String(over.id),
-      top > over.rect.top + over.rect.height,
-    );
-  }
 
   function stop() {
     setActiveId(null);
@@ -51,14 +50,14 @@ export function useTicketDrag(
     onDragStart: ({ active }: DragStartEvent) => setActiveId(String(active.id)),
     onDragOver: ({ active, over }: DragOverEvent) => {
       if (!over) return;
-      const landing = landingOn(active, over);
+      const landing = findLandingOn(shownTickets, active, over);
       const shown = shownTickets.find((ticket) => ticket.id === landing.id);
       if (shown?.columnId !== landing.columnId) setPreview(landing);
     },
     onDragEnd: ({ active, over }: DragEndEvent) => {
       stop();
-      const move = over ? landingOn(active, over) : preview;
-      if (move && !isAlreadyThere(tickets, move)) onMove(move);
+      const move = findLandingOn(shownTickets, active, over);
+      if (!isAlreadyThere(tickets, move)) onMove(move);
     },
     onDragCancel: stop,
   };
