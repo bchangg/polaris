@@ -19,7 +19,7 @@ test("on first launch, I can create a project and see its empty board", async ()
     await screen.findByRole("heading", { name: "My New App" }),
   ).toBeVisible();
   const columns = await screen.findAllByRole("region");
-  expect(columns.map((column) => column.textContent)).toEqual([
+  expect(columns.map((column) => column.ariaLabel)).toEqual([
     "Backlog",
     "To do",
     "In progress",

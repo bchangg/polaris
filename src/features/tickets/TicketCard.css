@@ -1,0 +1,33 @@
+.ticket-card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  text-align: left;
+}
+
+.ticket-card-title {
+  overflow-wrap: anywhere;
+}
+
+.ticket-card-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ticket-card-priority-high {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.ticket-card-priority-medium {
+  font-weight: 600;
+  color: var(--text);
+}

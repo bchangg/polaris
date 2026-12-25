@@ -1,0 +1,36 @@
+.add-ticket-open {
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.add-ticket-open:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.add-ticket-form {
+  display: grid;
+  gap: 8px;
+}
+
+.add-ticket-form input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.add-ticket-error {
+  color: var(--danger);
+}
+
+.add-ticket-actions {
+  display: flex;
+  gap: 8px;
+}
