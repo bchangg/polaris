@@ -29,6 +29,7 @@ pub fn run() {
             tickets::commands::list_tickets,
             tickets::commands::create_ticket,
             tickets::commands::update_ticket,
+            tickets::commands::move_ticket,
             tickets::commands::delete_ticket,
         ])
         .run(tauri::generate_context!())
