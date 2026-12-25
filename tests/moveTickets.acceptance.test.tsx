@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "../src/App";
 import type { Ticket } from "../src/features/tickets/ticket";
@@ -103,4 +104,51 @@ test("a click that wobbles a little opens the ticket and doesn't move it", async
 
   expect(screen.getByRole("dialog", { name: "APP-1" })).toBeInTheDocument();
   expect(titlesIn("Backlog")).toEqual(["First", "Second", "Third"]);
+});
+
+/** Presses keys one at a time, with a ticket focused. */
+async function press(title: string, keys: string[]) {
+  const user = userEvent.setup();
+  act(() => screen.getByRole("button", { name: new RegExp(title) }).focus());
+  for (const key of keys) {
+    await user.keyboard(key);
+    await settle();
+  }
+}
+
+test("I can move a ticket down its column with the keyboard", async () => {
+  await press("First", ["[Space]", "[ArrowDown]", "[ArrowDown]", "[Space]"]);
+  expect(savedTitlesIn("Backlog")).toEqual(["Second", "Third", "First"]);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("I can move a ticket up its column with the keyboard", async () => {
+  await press("Third", ["[Space]", "[ArrowUp]", "[Space]"]);
+  expect(savedTitlesIn("Backlog")).toEqual(["First", "Third", "Second"]);
+});
+
+test("I can move a ticket across columns with the keyboard, and keep my place", async () => {
+  await press("Second", ["[Space]", "[ArrowRight]", "[ArrowRight]"]);
+  expect(titlesIn("In progress")).toEqual(["Second"]);
+  expect(
+    screen.getByText(/Moving APP-2, Second. In progress/),
+  ).toBeInTheDocument();
+  await userEvent.keyboard("[ArrowLeft]");
+  await settle();
+  await userEvent.keyboard("[Space]");
+  await settle();
+
+  expect(savedTitlesIn("To do")).toEqual(["Second"]);
+  expect(screen.getByRole("button", { name: /Second/ })).toHaveFocus();
+});
+
+test("Escape puts the ticket back", async () => {
+  await press("First", ["[Space]", "[ArrowRight]", "[Escape]"]);
+  expect(titlesIn("Backlog")).toEqual(["First", "Second", "Third"]);
+  expect(savedTitlesIn("To do")).toEqual([]);
+});
+
+test("Enter opens a ticket", async () => {
+  await press("First", ["[Enter]"]);
+  expect(screen.getByRole("dialog", { name: "APP-1" })).toBeInTheDocument();
 });
