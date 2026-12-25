@@ -24,6 +24,12 @@ impl Db {
     }
 }
 
+/// Development runs get their own file, so that unfinished work can't touch real
+/// tickets. It is the same idea as Rails' development and production databases.
+pub fn file_name(is_dev: bool) -> &'static str {
+    if is_dev { "app-dev.db" } else { "app.db" }
+}
+
 /// Opens the database file, creating it if needed, and brings its tables up to date.
 pub fn open(path: &Path) -> AppResult<Connection> {
     prepare(Connection::open(path)?)

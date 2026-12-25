@@ -19,5 +19,8 @@ cd src-tauri && cargo test    # backend
 
 ## Where your data is
 
-Everything is saved in one SQLite file. On a Mac it is
-`~/Library/Application Support/io.github.bchangg.polaris/app.db`.
+Everything is saved in a SQLite file. On a Mac it is in
+`~/Library/Application Support/io.github.bchangg.polaris/`:
+
+- `app-dev.db` when you use `npm run tauri dev`
+- `app.db` when you use an installed copy, made with `npm run tauri build`

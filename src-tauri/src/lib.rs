@@ -13,7 +13,9 @@ pub fn run() {
             // On a Mac this is ~/Library/Application Support/<identifier>.
             let folder = app.path().app_data_dir()?;
             std::fs::create_dir_all(&folder)?;
-            app.manage(db::Db::new(db::open(&folder.join("app.db"))?));
+            app.manage(db::Db::new(db::open(
+                &folder.join(db::file_name(tauri::is_dev())),
+            )?));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
