@@ -35,5 +35,7 @@ src-tauri/                           backend (Rust) and app settings
 
 ## Git workflow
 
-- **Use a worktree by default.** Unless Brian says to work directly in the current branch, create a git worktree on a new branch and work there, so that separate pieces of work stay separate.
+- **Work in the main folder by default.** When nothing else is in progress, check out a new branch in the Polaris folder and work there.
+- **Use a worktree only for parallel work.** When other work is already in progress, create the worktree in `.claude/worktrees/`, never outside the Polaris folder.
+- **Stay inside the Polaris folder.** Don't create, change or delete files anywhere else.
 - **Keep commits small and modular.** Each commit holds one logical chunk of functionality or one modular code addition, so that rolling it back undoes that chunk and nothing else. If a commit does two unrelated things, split it.
