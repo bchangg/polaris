@@ -1,14 +1,26 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+pub mod columns;
+pub mod db;
+pub mod error;
+pub mod projects;
+
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .setup(|app| {
+            // On a Mac this is ~/Library/Application Support/<identifier>.
+            let folder = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&folder)?;
+            app.manage(db::Db::new(db::open(&folder.join("app.db"))?));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            projects::commands::list_projects,
+            projects::commands::create_project,
+            columns::commands::list_columns,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
