@@ -1,0 +1,35 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.board-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 20px;
+}
+
+.board-header h1 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.board-header span {
+  color: var(--text-muted);
+}
+
+.board-error {
+  padding: 0 20px 16px;
+  color: var(--danger);
+}
+
+.board-columns {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 20px 20px;
+  overflow-x: auto;
+}

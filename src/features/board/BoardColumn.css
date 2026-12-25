@@ -1,0 +1,11 @@
+.board-column {
+  flex: 1 0 220px;
+  max-width: 340px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.board-column h2 {
+  font-size: 14px;
+}

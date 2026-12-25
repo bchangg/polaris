@@ -1,0 +1,40 @@
+.project-sidebar {
+  padding: 16px 10px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.project-sidebar h2 {
+  padding: 0 8px 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.project-sidebar ul {
+  list-style: none;
+}
+
+.project-sidebar button {
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.project-sidebar button:hover {
+  background: var(--border);
+}
+
+.project-sidebar button[aria-current] {
+  background: var(--border);
+  font-weight: 600;
+}
+
+.project-sidebar .project-sidebar-new {
+  margin-top: 8px;
+  color: var(--accent);
+}
