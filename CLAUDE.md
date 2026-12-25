@@ -36,3 +36,4 @@ src-tauri/                           backend (Rust) and app settings
 ## Git workflow
 
 - **Use a worktree by default.** Unless Brian says to work directly in the current branch, create a git worktree on a new branch and work there, so that separate pieces of work stay separate.
+- **Keep commits small and modular.** Each commit holds one logical chunk of functionality or one modular code addition, so that rolling it back undoes that chunk and nothing else. If a commit does two unrelated things, split it.
