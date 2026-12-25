@@ -7,6 +7,28 @@
 - **Colocate related files.** Keep a file's supporting files next to it. For example, if we use Storybook, a component's stories sit beside that component's code. The same goes for its tests and styles.
 - **One folder per feature.** Separate code by feature, not by file type.
 
+## Folder structure
+
+```
+src/                                 frontend (React and TypeScript)
+  features/
+    projects/                        one folder per feature (example name)
+      ProjectCard.tsx
+      ProjectCard.test.tsx           unit test, next to its code
+      projects.acceptance.test.tsx   acceptance test for this feature
+  components/                        components shared across features
+    Button/
+      Button.tsx
+      Button.test.tsx
+tests/                               only tests that cross features
+src-tauri/                           backend (Rust) and app settings
+  src/                               Rust code, with unit tests in the same file
+  tests/                             Rust integration tests
+```
+
+- Code used by one feature stays in that feature's folder. Move a component to `src/components/` once a second feature needs it.
+- Create these folders as they are needed, not in advance.
+
 ## Testing
 
 - Lean toward unit tests, plus acceptance criteria tests that check a feature does what was asked for.
