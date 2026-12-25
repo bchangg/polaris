@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
+import { moveTicket as withMove, type TicketMove } from "./moveTicket";
+import { oneAtATime } from "./oneAtATime";
 import type { Ticket, TicketChanges } from "./ticket";
-import {
-  createTicket,
-  deleteTicket,
-  listTickets,
-  updateTicket,
-} from "./ticketsApi";
+import * as api from "./ticketsApi";
 
 /** Loads a project's tickets. Those in the same column are in order, top to bottom. */
 export function useTickets(projectId: string) {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [savedTickets, setSavedTickets] = useState<Ticket[]>([]);
+  // Moves show at once. One that can't be saved is dropped, which puts its ticket back.
+  const [unsavedMoves, setUnsavedMoves] = useState<TicketMove[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
+  // Tauri can finish commands in any order, and the order of these changes matters.
+  const [save] = useState(oneAtATime);
 
   useEffect(() => {
     let isCurrent = true;
-    listTickets(projectId).then(
-      (loaded) => isCurrent && setTickets(loaded),
+    api.listTickets(projectId).then(
+      (loaded) => isCurrent && setSavedTickets(loaded),
       (reason) => isCurrent && setError(String(reason)),
     );
     return () => {
@@ -24,21 +26,44 @@ export function useTickets(projectId: string) {
   }, [projectId]);
 
   async function addTicket(columnId: string, title: string) {
-    const added = await createTicket(columnId, title);
-    setTickets((current) => [...current, added]);
+    const added = await save(() => api.createTicket(columnId, title));
+    setSavedTickets((current) => [...current, added]);
   }
 
   async function saveTicket(id: string, changes: TicketChanges) {
-    const saved = await updateTicket(id, changes);
-    setTickets((current) =>
+    const saved = await save(() => api.updateTicket(id, changes));
+    setSavedTickets((current) =>
       current.map((ticket) => (ticket.id === id ? saved : ticket)),
     );
   }
 
-  async function removeTicket(id: string) {
-    await deleteTicket(id);
-    setTickets((current) => current.filter((ticket) => ticket.id !== id));
+  async function moveTicket(move: TicketMove) {
+    setMoveError(null);
+    setUnsavedMoves((current) => [...current, move]);
+    try {
+      await save(() => api.moveTicket(move));
+      setSavedTickets((current) => withMove(current, move));
+    } catch (reason) {
+      setMoveError(
+        `The ticket was put back, because its move wasn't saved. ${reason}`,
+      );
+    } finally {
+      setUnsavedMoves((current) => current.filter((one) => one !== move));
+    }
   }
 
-  return { tickets, error, addTicket, saveTicket, removeTicket };
+  async function removeTicket(id: string) {
+    await save(() => api.deleteTicket(id));
+    setSavedTickets((current) => current.filter((ticket) => ticket.id !== id));
+  }
+
+  return {
+    tickets: unsavedMoves.reduce(withMove, savedTickets),
+    error,
+    moveError,
+    addTicket,
+    saveTicket,
+    moveTicket,
+    removeTicket,
+  };
 }
