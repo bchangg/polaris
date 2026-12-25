@@ -1,0 +1,43 @@
+.label-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label-picker legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+
+.label-picker-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.label-picker-options label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.label-picker-new {
+  display: flex;
+  gap: 8px;
+}
+
+.label-picker-new input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+}
+
+.label-picker-error {
+  color: var(--danger);
+}

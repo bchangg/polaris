@@ -1,0 +1,39 @@
+.label-chip {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--chip) 16%, white);
+  color: color-mix(in srgb, var(--chip) 65%, black);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-color-scheme: dark) {
+  .label-chip {
+    background: color-mix(in srgb, var(--chip) 38%, black);
+    color: color-mix(in srgb, var(--chip) 45%, white);
+  }
+}
+
+.label-chip-blue {
+  --chip: #2f6fe0;
+}
+
+.label-chip-green {
+  --chip: #2c9a4b;
+}
+
+.label-chip-orange {
+  --chip: #d9741a;
+}
+
+.label-chip-purple {
+  --chip: #8a4fd0;
+}
+
+.label-chip-red {
+  --chip: #d33a3a;
+}
+
+.label-chip-teal {
+  --chip: #16929b;
+}
