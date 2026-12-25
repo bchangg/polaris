@@ -1,5 +1,5 @@
-use project_development_app_lib::projects::{NewProject, repository};
-use project_development_app_lib::{columns, db};
+use polaris_lib::projects::{NewProject, repository};
+use polaris_lib::{columns, db};
 
 #[test]
 fn projects_and_columns_are_still_there_after_reopening_the_app() {
