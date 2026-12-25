@@ -12,6 +12,7 @@ interface TicketDialogProps {
   labels: Label[];
   onCreateLabel: (name: string) => Promise<Label>;
   onSave: (changes: TicketChanges) => Promise<void>;
+  onDelete: () => Promise<void>;
   onClose: () => void;
 }
 
@@ -22,6 +23,7 @@ export function TicketDialog({
   labels,
   onCreateLabel,
   onSave,
+  onDelete,
   onClose,
 }: TicketDialogProps) {
   const [draft, setDraft] = useState<TicketChanges>({
@@ -30,18 +32,16 @@ export function TicketDialog({
     priority: ticket.priority,
     labelIds: ticket.labelIds,
   });
-  const [isDiscarding, setIsDiscarding] = useState(false);
+  const [asking, setAsking] = useState<"discard" | "delete" | null>(null);
+  const name = `${projectKey}-${ticket.number}`;
 
   function closeUnlessChanged() {
-    if (hasChanges(ticket, draft)) setIsDiscarding(true);
+    if (hasChanges(ticket, draft)) setAsking("discard");
     else onClose();
   }
 
   return (
-    <Dialog
-      title={`${projectKey}-${ticket.number}`}
-      onDismiss={closeUnlessChanged}
-    >
+    <Dialog title={name} onDismiss={closeUnlessChanged}>
       <TicketForm
         draft={draft}
         onChange={setDraft}
@@ -52,13 +52,25 @@ export function TicketDialog({
           onClose();
         }}
         onCancel={closeUnlessChanged}
+        onDelete={() => setAsking("delete")}
       />
-      {isDiscarding && (
+      {asking === "discard" && (
         <ConfirmPrompt
           question="Discard your changes to this ticket?"
           confirmLabel="Discard changes"
           onConfirm={onClose}
-          onCancel={() => setIsDiscarding(false)}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {asking === "delete" && (
+        <ConfirmPrompt
+          question={`Delete ${name}? This can't be undone.`}
+          confirmLabel={`Delete ${name}`}
+          onConfirm={async () => {
+            await onDelete();
+            onClose();
+          }}
+          onCancel={() => setAsking(null)}
         />
       )}
     </Dialog>

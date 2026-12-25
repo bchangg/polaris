@@ -17,6 +17,7 @@ export function Board({ project }: { project: Project }) {
     error: ticketsError,
     addTicket,
     saveTicket,
+    removeTicket,
   } = useTickets(project.id);
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
   const openTicket = tickets.find((ticket) => ticket.id === openTicketId);
@@ -65,6 +66,7 @@ export function Board({ project }: { project: Project }) {
           labels={labels}
           onCreateLabel={addLabel}
           onSave={(changes) => saveTicket(openTicket.id, changes)}
+          onDelete={() => removeTicket(openTicket.id)}
           onClose={() => setOpenTicketId(null)}
         />
       )}
