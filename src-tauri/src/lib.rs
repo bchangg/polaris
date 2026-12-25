@@ -3,6 +3,7 @@ pub mod db;
 pub mod error;
 pub mod labels;
 pub mod projects;
+pub mod tickets;
 
 use tauri::Manager;
 
@@ -25,6 +26,10 @@ pub fn run() {
             columns::commands::list_columns,
             labels::commands::list_labels,
             labels::commands::create_label,
+            tickets::commands::list_tickets,
+            tickets::commands::create_ticket,
+            tickets::commands::update_ticket,
+            tickets::commands::delete_ticket,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
