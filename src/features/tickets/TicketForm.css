@@ -1,0 +1,13 @@
+.ticket-form {
+  display: grid;
+  gap: 14px;
+}
+
+.ticket-form-error {
+  color: var(--danger);
+}
+
+.ticket-form-actions {
+  display: flex;
+  gap: 8px;
+}

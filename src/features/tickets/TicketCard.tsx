@@ -9,11 +9,17 @@ interface TicketCardProps {
   projectKey: string;
   /** All of the project's labels. The card picks out its own. */
   labels: Label[];
+  onOpen: () => void;
 }
 
-export function TicketCard({ ticket, projectKey, labels }: TicketCardProps) {
+export function TicketCard({
+  ticket,
+  projectKey,
+  labels,
+  onOpen,
+}: TicketCardProps) {
   return (
-    <article className="ticket-card">
+    <button type="button" className="ticket-card" onClick={onOpen}>
       <span className="ticket-card-title">{ticket.title}</span>
       <span className="ticket-card-details">
         <span>
@@ -30,6 +36,6 @@ export function TicketCard({ ticket, projectKey, labels }: TicketCardProps) {
             <LabelChip key={label.id} label={label} />
           ))}
       </span>
-    </article>
+    </button>
   );
 }

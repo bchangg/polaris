@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Ticket } from "./ticket";
-import { createTicket, listTickets } from "./ticketsApi";
+import type { Ticket, TicketChanges } from "./ticket";
+import { createTicket, listTickets, updateTicket } from "./ticketsApi";
 
 /** Loads a project's tickets. Those in the same column are in order, top to bottom. */
 export function useTickets(projectId: string) {
@@ -23,5 +23,12 @@ export function useTickets(projectId: string) {
     setTickets((current) => [...current, added]);
   }
 
-  return { tickets, error, addTicket };
+  async function saveTicket(id: string, changes: TicketChanges) {
+    const saved = await updateTicket(id, changes);
+    setTickets((current) =>
+      current.map((ticket) => (ticket.id === id ? saved : ticket)),
+    );
+  }
+
+  return { tickets, error, addTicket, saveTicket };
 }

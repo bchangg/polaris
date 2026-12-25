@@ -30,3 +30,41 @@ test("I can add tickets to a column, and each gets the next number", async () =>
     "Write the help pageAPP-2",
   ]);
 });
+
+test("I can open a ticket and change everything about it", async () => {
+  const user = userEvent.setup();
+  const column = await addTicket("Backlog", "Fix login");
+
+  await user.click(column.getByRole("button", { name: /Fix login/ }));
+  const dialog = within(screen.getByRole("dialog", { name: "APP-1" }));
+  await user.type(dialog.getByLabelText("Title"), " page");
+  await user.type(dialog.getByLabelText("Description"), "It is blank");
+  await user.selectOptions(dialog.getByLabelText("Priority"), "High");
+  await user.type(dialog.getByLabelText("New label"), "Bug{Enter}");
+  expect(await dialog.findByRole("checkbox", { name: "Bug" })).toBeChecked();
+  await user.click(dialog.getByRole("button", { name: "Save" }));
+
+  const card = await column.findByRole("button", { name: /Fix login page/ });
+  expect(card).toHaveTextContent("Fix login pageAPP-1HighBug");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  await user.click(card);
+  expect(screen.getByLabelText("Description")).toHaveValue("It is blank");
+});
+
+test("I am asked before losing unsaved changes", async () => {
+  const user = userEvent.setup();
+  const column = await addTicket("Backlog", "Fix login");
+  await user.click(column.getByRole("button", { name: /Fix login/ }));
+
+  await user.type(screen.getByLabelText("Title"), " page");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  await user.click(screen.getByRole("button", { name: "Go back" }));
+  expect(screen.getByLabelText("Title")).toHaveValue("Fix login page");
+
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  await user.click(screen.getByRole("button", { name: "Discard changes" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(column.getByRole("button", { name: /Fix login/ })).toHaveTextContent(
+    "Fix loginAPP-1",
+  );
+});

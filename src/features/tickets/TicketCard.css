@@ -9,6 +9,10 @@
   text-align: left;
 }
 
+.ticket-card:hover {
+  border-color: var(--text-muted);
+}
+
 .ticket-card-title {
   overflow-wrap: anywhere;
 }
