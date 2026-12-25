@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { Label } from "../labels/label";
 import type { Ticket } from "./ticket";
 import { TicketCard } from "./TicketCard";
@@ -19,7 +19,14 @@ const ticket: Ticket = {
 };
 
 test("shows the title, number, priority and the ticket's own labels", () => {
-  render(<TicketCard ticket={ticket} projectKey="PDA" labels={labels} />);
+  render(
+    <TicketCard
+      ticket={ticket}
+      projectKey="PDA"
+      labels={labels}
+      onOpen={vi.fn()}
+    />,
+  );
 
   for (const text of ["Fix the login page", "PDA-12", "High", "Bug"]) {
     expect(screen.getByText(text)).toBeVisible();
@@ -33,6 +40,7 @@ test("leaves the priority out when there is none", () => {
       ticket={{ ...ticket, priority: "none" }}
       projectKey="PDA"
       labels={labels}
+      onOpen={vi.fn()}
     />,
   );
   expect(screen.queryByText("None")).not.toBeInTheDocument();
