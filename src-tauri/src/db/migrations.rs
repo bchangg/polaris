@@ -8,9 +8,10 @@ use rusqlite::Connection;
 
 use crate::error::{AppError, AppResult};
 
-const MIGRATIONS: &[&str] = &[include_str!(
-    "../../migrations/0001_create_projects_and_columns.sql"
-)];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/0001_create_projects_and_columns.sql"),
+    include_str!("../../migrations/0002_create_tickets_and_labels.sql"),
+];
 
 pub fn run(connection: &mut Connection) -> AppResult<()> {
     apply(connection, MIGRATIONS)
