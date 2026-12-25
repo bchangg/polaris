@@ -1,4 +1,4 @@
-# project_development_app
+# Polaris
 
 A desktop project management app, built with Tauri, React and TypeScript.
 
@@ -20,4 +20,4 @@ cd src-tauri && cargo test    # backend
 ## Where your data is
 
 Everything is saved in one SQLite file. On a Mac it is
-`~/Library/Application Support/com.projectdevelopment.desktop/app.db`.
+`~/Library/Application Support/io.github.bchangg.polaris/app.db`.
