@@ -15,6 +15,7 @@ interface TicketFormProps {
   /** Rejects with a message to show if the ticket can't be saved. */
   onSave: () => Promise<void>;
   onCancel: () => void;
+  onDelete: () => void;
 }
 
 export function TicketForm({
@@ -24,6 +25,7 @@ export function TicketForm({
   onCreateLabel,
   onSave,
   onCancel,
+  onDelete,
 }: TicketFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -90,6 +92,9 @@ export function TicketForm({
           Save
         </Button>
         <Button onClick={onCancel}>Cancel</Button>
+        <Button variant="danger" onClick={onDelete}>
+          Delete ticket
+        </Button>
       </div>
     </form>
   );

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
 import App from "../src/App";
@@ -67,4 +67,19 @@ test("I am asked before losing unsaved changes", async () => {
   expect(column.getByRole("button", { name: /Fix login/ })).toHaveTextContent(
     "Fix loginAPP-1",
   );
+});
+
+test("I can delete a ticket, after confirming", async () => {
+  const user = userEvent.setup();
+  const column = await addTicket("Backlog", "Fix login");
+  await user.click(column.getByRole("button", { name: /Fix login/ }));
+
+  await user.click(screen.getByRole("button", { name: "Delete ticket" }));
+  expect(column.getByText("Fix login")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Delete APP-1" }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(column.queryByText("Fix login")).not.toBeInTheDocument();
 });

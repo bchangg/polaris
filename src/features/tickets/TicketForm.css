@@ -11,3 +11,7 @@
   display: flex;
   gap: 8px;
 }
+
+.ticket-form-actions .button-danger {
+  margin-left: auto;
+}
