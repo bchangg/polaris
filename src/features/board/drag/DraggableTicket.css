@@ -1,0 +1,10 @@
+/* Marks where the ticket will land. */
+.draggable-ticket-landing {
+  border-radius: 6px;
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+.draggable-ticket-landing > * {
+  opacity: 0.35;
+}

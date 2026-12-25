@@ -1,10 +1,12 @@
+import type { ComponentProps } from "react";
 import type { Label } from "../labels/label";
 import { LabelChip } from "../labels/LabelChip";
 import { PRIORITY_NAMES } from "./priority";
 import type { Ticket } from "./ticket";
 import "./TicketCard.css";
 
-interface TicketCardProps {
+/** Anything else, such as what makes it draggable, goes to the button. */
+interface TicketCardProps extends ComponentProps<"button"> {
   ticket: Ticket;
   projectKey: string;
   /** All of the project's labels. The card picks out its own. */
@@ -17,9 +19,10 @@ export function TicketCard({
   projectKey,
   labels,
   onOpen,
+  ...button
 }: TicketCardProps) {
   return (
-    <button type="button" className="ticket-card" onClick={onOpen}>
+    <button {...button} type="button" className="ticket-card" onClick={onOpen}>
       <span className="ticket-card-title">{ticket.title}</span>
       <span className="ticket-card-details">
         <span>

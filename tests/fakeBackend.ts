@@ -2,12 +2,15 @@ import { mockIPC } from "@tauri-apps/api/mocks";
 import type { Column } from "../src/features/board/column";
 import type { Label } from "../src/features/labels/label";
 import type { Project } from "../src/features/projects/project";
+import { moveTicket } from "../src/features/tickets/moveTicket";
 import type { Ticket } from "../src/features/tickets/ticket";
 
 /**
  * Answers the app's commands from memory, in place of Rust. The real rules, such
  * as validation and the starting columns, are tested in `src-tauri`. It keeps one
  * list of tickets and labels, so use it with one project at a time for those.
+ *
+ * Returns the commands, so that a test can call one or replace it with a failure.
  */
 export function startFakeBackend(existing: Project[] = []) {
   const projects = [...existing];
@@ -57,6 +60,9 @@ export function startFakeBackend(existing: Project[] = []) {
       );
       return tickets.find((ticket) => ticket.id === id);
     },
+    move_ticket: (move) => {
+      tickets = moveTicket(tickets, move);
+    },
     delete_ticket: ({ id }) => {
       tickets = tickets.filter((ticket) => ticket.id !== id);
     },
@@ -67,4 +73,5 @@ export function startFakeBackend(existing: Project[] = []) {
     if (!answer) throw new Error(`Unexpected command: ${command}`);
     return answer(input);
   });
+  return commands;
 }
