@@ -20,6 +20,16 @@ pub fn update_ticket(db: State<'_, Db>, id: String, changes: TicketChanges) -> A
 }
 
 #[tauri::command(async)]
+pub fn move_ticket(
+    db: State<'_, Db>,
+    id: String,
+    column_id: String,
+    index: usize,
+) -> AppResult<()> {
+    repository::move_to(&mut db.lock(), &id, &column_id, index)
+}
+
+#[tauri::command(async)]
 pub fn delete_ticket(db: State<'_, Db>, id: String) -> AppResult<()> {
     repository::delete(&db.lock(), &id)
 }
