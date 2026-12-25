@@ -1,11 +1,26 @@
 .board-column {
+  display: flex;
   flex: 1 0 220px;
+  flex-direction: column;
+  gap: 8px;
   max-width: 340px;
-  padding: 10px 12px;
+  padding: 10px;
+  overflow-y: auto;
   border-radius: 7px;
   background: var(--surface);
 }
 
 .board-column h2 {
+  padding: 0 2px;
   font-size: 14px;
+}
+
+.board-column ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.board-column ul:empty {
+  display: none;
 }
