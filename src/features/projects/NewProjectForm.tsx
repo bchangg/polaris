@@ -1,4 +1,6 @@
 import { type FormEvent, useState } from "react";
+import { Button } from "../../components/Button/Button";
+import { Field } from "../../components/Field/Field";
 import "./NewProjectForm.css";
 import { suggestProjectKey } from "./suggestProjectKey";
 
@@ -34,18 +36,16 @@ export function NewProjectForm({ onCreate, onCancel }: NewProjectFormProps) {
     <form className="new-project-form" onSubmit={submit}>
       <h1>New project</h1>
 
-      <label>
-        Name
+      <Field label="Name">
         <input
           autoFocus
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-      </label>
+      </Field>
 
-      <label>
-        Key
+      <Field label="Key">
         <input
           required
           maxLength={10}
@@ -56,7 +56,7 @@ export function NewProjectForm({ onCreate, onCancel }: NewProjectFormProps) {
           value={key}
           onChange={(event) => setTypedKey(event.target.value.toUpperCase())}
         />
-      </label>
+      </Field>
       <p id="project-key-hint" className="new-project-form-hint">
         Starts each ticket number, such as {key || "KEY"}-1.
       </p>
@@ -68,14 +68,10 @@ export function NewProjectForm({ onCreate, onCancel }: NewProjectFormProps) {
       )}
 
       <div className="new-project-form-actions">
-        <button type="submit" disabled={isSaving}>
+        <Button type="submit" variant="primary" disabled={isSaving}>
           Create project
-        </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
+        </Button>
+        {onCancel && <Button onClick={onCancel}>Cancel</Button>}
       </div>
     </form>
   );
