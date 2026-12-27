@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button/Button";
 import type { Label } from "./label";
-import { LabelChip } from "./LabelChip";
+import { LabelOptions } from "./LabelOptions";
 import "./LabelPicker.css";
 
 interface LabelPickerProps {
@@ -22,14 +22,6 @@ export function LabelPicker({
   const [newName, setNewName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  function toggle(id: string) {
-    onChange(
-      selectedIds.includes(id)
-        ? selectedIds.filter((selected) => selected !== id)
-        : [...selectedIds, id],
-    );
-  }
-
   async function create() {
     setError(null);
     try {
@@ -45,18 +37,11 @@ export function LabelPicker({
     <fieldset className="label-picker">
       <legend>Labels</legend>
       {labels.length > 0 && (
-        <div className="label-picker-options">
-          {labels.map((label) => (
-            <label key={label.id}>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(label.id)}
-                onChange={() => toggle(label.id)}
-              />
-              <LabelChip label={label} />
-            </label>
-          ))}
-        </div>
+        <LabelOptions
+          labels={labels}
+          selectedIds={selectedIds}
+          onChange={onChange}
+        />
       )}
       <div className="label-picker-new">
         <input
