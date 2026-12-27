@@ -30,6 +30,8 @@ pub fn run() {
             columns::commands::delete_column,
             labels::commands::list_labels,
             labels::commands::create_label,
+            labels::commands::rename_label,
+            labels::commands::delete_label,
             tickets::commands::list_tickets,
             tickets::commands::create_ticket,
             tickets::commands::update_ticket,
