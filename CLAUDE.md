@@ -39,3 +39,13 @@ src-tauri/                           backend (Rust) and app settings
 - **Use a worktree only for parallel work.** When other work is already in progress, create the worktree in `.claude/worktrees/`, never outside the Polaris folder.
 - **Stay inside the Polaris folder.** Don't create, change or delete files anywhere else.
 - **Keep commits small and modular.** Each commit holds one logical chunk of functionality or one modular code addition, so that rolling it back undoes that chunk and nothing else. If a commit does two unrelated things, split it.
+
+## Bloat scan
+
+Before handing over a pull request, scan everything it changes for code that doesn't need to be there:
+
+- **Duplicated:** logic, markup, styles or test helpers that repeat something already in the repo. Search the existing code, not only the diff.
+- **Unused:** functions, exports, styles, options, files or dependencies that nothing uses. Search the whole repo before calling something unused.
+- **Unnecessary:** code for needs nobody has yet, wrappers that only pass calls along, and anything a simpler version would cover.
+
+Fix what the pull request added. List problems that were there before in its description instead of fixing them there. Give the result of the scan in the description, even when it found nothing.
