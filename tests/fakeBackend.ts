@@ -14,7 +14,7 @@ import type { Ticket } from "../src/features/tickets/ticket";
  */
 export function startFakeBackend(existing: Project[] = []) {
   const projects = [...existing];
-  const labels: Label[] = [];
+  let labels: Label[] = [];
   let columns: Column[] | undefined;
   let tickets: Ticket[] = [];
   let nextNumber = 1;
@@ -69,6 +69,19 @@ export function startFakeBackend(existing: Project[] = []) {
       const label: Label = { id: `label-${name}`, name, color: "blue" };
       labels.push(label);
       return label;
+    },
+
+    rename_label: ({ id, name }) => {
+      const label = labels.find((one) => one.id === id);
+      labels = labels.map((one) => (one.id === id ? { ...one, name } : one));
+      return { ...label, name };
+    },
+    delete_label: ({ id }) => {
+      labels = labels.filter((label) => label.id !== id);
+      tickets = tickets.map((ticket) => ({
+        ...ticket,
+        labelIds: ticket.labelIds.filter((one) => one !== id),
+      }));
     },
 
     list_tickets: () => [...tickets],

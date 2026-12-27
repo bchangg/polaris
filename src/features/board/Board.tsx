@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Button } from "../../components/Button/Button";
 import { moveAmongAll } from "../filters/moveAmongAll";
 import { TicketFilterBar } from "../filters/TicketFilterBar";
 import { useTicketFilter } from "../filters/useTicketFilter";
+import { ManageLabelsDialog } from "../labels/ManageLabelsDialog";
 import { useLabels } from "../labels/useLabels";
 import type { Project } from "../projects/project";
 import { TicketDialog } from "../tickets/TicketDialog";
@@ -20,7 +22,13 @@ export function Board({ project }: { project: Project }) {
     moveColumn,
     removeColumn,
   } = useColumns(project.id);
-  const { labels, error: labelsError, addLabel } = useLabels(project.id);
+  const {
+    labels,
+    error: labelsError,
+    addLabel,
+    renameLabel,
+    removeLabel,
+  } = useLabels(project.id);
   const {
     tickets,
     error: ticketsError,
@@ -35,6 +43,7 @@ export function Board({ project }: { project: Project }) {
     useTicketFilter(tickets, labels, project.key);
   const [editedColumnId, setEditedColumnId] = useState<string | null>(null);
   const editedColumn = columns.find((column) => column.id === editedColumnId);
+  const [isManagingLabels, setIsManagingLabels] = useState(false);
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
   const openTicket = tickets.find((ticket) => ticket.id === openTicketId);
   const error = columnsError ?? labelsError ?? ticketsError ?? moveError;
@@ -44,6 +53,7 @@ export function Board({ project }: { project: Project }) {
       <header className="board-header">
         <h1>{project.name}</h1>
         <span>{project.key}</span>
+        <Button onClick={() => setIsManagingLabels(true)}>Manage labels</Button>
       </header>
       <TicketFilterBar
         filter={filter}
@@ -90,6 +100,17 @@ export function Board({ project }: { project: Project }) {
             reloadAfter(() => removeColumn(editedColumn.id, moveTicketsTo))
           }
           onClose={() => setEditedColumnId(null)}
+        />
+      )}
+      {isManagingLabels && (
+        <ManageLabelsDialog
+          labels={labels}
+          countTickets={(id) =>
+            tickets.filter((ticket) => ticket.labelIds.includes(id)).length
+          }
+          onRename={renameLabel}
+          onDelete={(id) => reloadAfter(() => removeLabel(id))}
+          onClose={() => setIsManagingLabels(false)}
         />
       )}
       {openTicket && (

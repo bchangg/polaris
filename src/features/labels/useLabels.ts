@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Label } from "./label";
-import { createLabel, listLabels } from "./labelsApi";
+import { createLabel, deleteLabel, listLabels, renameLabel } from "./labelsApi";
 
-/** Loads a project's labels, in alphabetical order. */
+/** Loads and changes a project's labels, in alphabetical order. */
 export function useLabels(projectId: string) {
   const [labels, setLabels] = useState<Label[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -24,5 +24,15 @@ export function useLabels(projectId: string) {
     return label;
   }
 
-  return { labels, error, addLabel };
+  async function renameLabelTo(id: string, name: string) {
+    await renameLabel(id, name);
+    setLabels(await listLabels(projectId));
+  }
+
+  async function removeLabel(id: string) {
+    await deleteLabel(id);
+    setLabels(await listLabels(projectId));
+  }
+
+  return { labels, error, addLabel, renameLabel: renameLabelTo, removeLabel };
 }

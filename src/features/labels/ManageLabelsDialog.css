@@ -1,0 +1,31 @@
+.manage-labels {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  list-style: none;
+}
+
+.manage-labels li {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.manage-labels form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.manage-labels input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+}
+
+.manage-labels [role="alert"] {
+  color: var(--danger);
+}
