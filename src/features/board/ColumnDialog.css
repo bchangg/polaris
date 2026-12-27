@@ -1,0 +1,24 @@
+.column-dialog-form {
+  display: grid;
+  gap: 14px;
+}
+
+.column-dialog-form [role="alert"] {
+  color: var(--danger);
+}
+
+.column-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.column-dialog-actions .button-danger,
+.column-dialog-note {
+  margin-left: auto;
+}
+
+.column-dialog-note {
+  color: var(--text-muted);
+}

@@ -8,13 +8,14 @@ import type { Ticket } from "../src/features/tickets/ticket";
 /**
  * Answers the app's commands from memory, in place of Rust. The real rules, such
  * as validation and the starting columns, are tested in `src-tauri`. It keeps one
- * list of tickets and labels, so use it with one project at a time for those.
+ * list of columns, tickets and labels, so use it with one project at a time for those.
  *
  * Returns the commands, so that a test can call one or replace it with a failure.
  */
 export function startFakeBackend(existing: Project[] = []) {
   const projects = [...existing];
   const labels: Label[] = [];
+  let columns: Column[] | undefined;
   let tickets: Ticket[] = [];
   let nextNumber = 1;
 
@@ -27,10 +28,41 @@ export function startFakeBackend(existing: Project[] = []) {
       return project;
     },
 
-    list_columns: ({ projectId }) =>
-      ["Backlog", "To do", "In progress", "Done"].map(
-        (name): Column => ({ id: `${projectId}-${name}`, name }),
-      ),
+    list_columns: ({ projectId }) => {
+      columns ??= ["Backlog", "To do", "In progress", "Done"].map((name) => ({
+        id: `${projectId}-${name}`,
+        name,
+      }));
+      return [...columns];
+    },
+    create_column: ({ projectId, name }) => {
+      const column: Column = { id: `${projectId}-${name}`, name };
+      columns?.push(column);
+      return column;
+    },
+    rename_column: ({ id, name }) => {
+      columns = columns?.map((one) => (one.id === id ? { id, name } : one));
+    },
+    move_column: ({ id, index }) => {
+      const column = columns?.find((one) => one.id === id);
+      columns = columns?.filter((one) => one !== column);
+      if (column) columns?.splice(index, 0, column);
+    },
+    delete_column: ({ id, moveTicketsTo }) => {
+      const inside = tickets.filter((ticket) => ticket.columnId === id);
+      if (inside.length > 0 && !moveTicketsTo) {
+        throw "Choose a column to move the tickets to.";
+      }
+      for (const ticket of inside) {
+        const move = {
+          id: ticket.id,
+          columnId: moveTicketsTo,
+          index: Infinity,
+        };
+        tickets = moveTicket(tickets, move);
+      }
+      columns = columns?.filter((one) => one.id !== id);
+    },
 
     list_labels: () => [...labels],
     create_label: ({ name }) => {

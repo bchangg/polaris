@@ -6,3 +6,8 @@
   padding: 0 20px 20px;
   overflow-x: auto;
 }
+
+.board-columns-add {
+  flex: 0 0 140px;
+  padding: 10px 0;
+}

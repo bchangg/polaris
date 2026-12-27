@@ -9,7 +9,8 @@
   background: var(--surface);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   opacity: 0.6;
 }
 
