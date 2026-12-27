@@ -20,6 +20,10 @@
   color: var(--text-muted);
 }
 
+.board-header .button {
+  margin-left: auto;
+}
+
 .board-error {
   padding: 0 20px 16px;
   color: var(--danger);
