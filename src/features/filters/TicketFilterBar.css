@@ -1,0 +1,23 @@
+.ticket-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 20px 16px;
+}
+
+.ticket-filter-bar input[type="search"],
+.ticket-filter-bar select {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+}
+
+.ticket-filter-bar input[type="search"] {
+  width: 220px;
+}
+
+.ticket-filter-bar [role="status"] {
+  color: var(--text-muted);
+}
