@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { moveAmongAll } from "../filters/moveAmongAll";
+import { TicketFilterBar } from "../filters/TicketFilterBar";
+import { useTicketFilter } from "../filters/useTicketFilter";
 import { useLabels } from "../labels/useLabels";
 import type { Project } from "../projects/project";
 import { TicketDialog } from "../tickets/TicketDialog";
@@ -28,6 +31,8 @@ export function Board({ project }: { project: Project }) {
     removeTicket,
     reloadAfter,
   } = useTickets(project.id);
+  const { filter, setFilter, visibleTickets, hiddenNewTicket, noteAdded } =
+    useTicketFilter(tickets, labels, project.key);
   const [editedColumnId, setEditedColumnId] = useState<string | null>(null);
   const editedColumn = columns.find((column) => column.id === editedColumnId);
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
@@ -40,6 +45,16 @@ export function Board({ project }: { project: Project }) {
         <h1>{project.name}</h1>
         <span>{project.key}</span>
       </header>
+      <TicketFilterBar
+        filter={filter}
+        onChange={setFilter}
+        labels={labels}
+        visibleCount={visibleTickets.length}
+        totalCount={tickets.length}
+        hiddenNewTicket={
+          hiddenNewTicket && `${project.key}-${hiddenNewTicket.number}`
+        }
+      />
       {error && (
         <p className="board-error" role="alert">
           {error}
@@ -47,14 +62,18 @@ export function Board({ project }: { project: Project }) {
       )}
       <BoardColumns
         columns={columns}
-        tickets={tickets}
+        tickets={visibleTickets}
         labels={labels}
         projectKey={project.key}
         onAddColumn={addColumn}
         onEditColumn={setEditedColumnId}
-        onAddTicket={addTicket}
+        onAddTicket={async (columnId, title) =>
+          noteAdded(await addTicket(columnId, title))
+        }
         onOpenTicket={setOpenTicketId}
-        onMoveTicket={moveTicket}
+        onMoveTicket={(move) =>
+          moveTicket(moveAmongAll(tickets, visibleTickets, move))
+        }
       />
       {editedColumn && (
         <ColumnDialog

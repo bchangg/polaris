@@ -28,6 +28,7 @@ export function useTickets(projectId: string) {
   async function addTicket(columnId: string, title: string) {
     const added = await save(() => api.createTicket(columnId, title));
     setSavedTickets((current) => [...current, added]);
+    return added;
   }
 
   async function saveTicket(id: string, changes: TicketChanges) {
