@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import "./Dialog.css";
 
 interface DialogProps {
@@ -12,7 +12,9 @@ interface DialogProps {
 export function Dialog({ title, onDismiss, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // An ordinary effect would close it too late, after it has left the page, and the
+  // browser would not put the focus back where it was.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
