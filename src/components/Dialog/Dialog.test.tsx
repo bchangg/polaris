@@ -18,3 +18,21 @@ test("Escape asks to close, but leaves the decision to the parent", () => {
   expect(onDismiss).toHaveBeenCalledOnce();
   expect(cancel.defaultPrevented).toBe(true);
 });
+
+test("closes before it leaves the page, so the browser can restore the focus", () => {
+  let wasOnPage = false;
+  const close = vi
+    .spyOn(HTMLDialogElement.prototype, "close")
+    .mockImplementation(function (this: HTMLDialogElement) {
+      wasOnPage = this.isConnected;
+    });
+  const { unmount } = render(
+    <Dialog title="Edit" onDismiss={vi.fn()}>
+      Text
+    </Dialog>,
+  );
+
+  unmount();
+  expect(wasOnPage).toBe(true);
+  close.mockRestore();
+});
