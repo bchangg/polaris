@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { ConfirmPrompt } from "../../components/ConfirmPrompt/ConfirmPrompt";
 import { Dialog } from "../../components/Dialog/Dialog";
 import type { Label } from "../labels/label";
-import { ConfirmPrompt } from "./ConfirmPrompt";
 import { hasChanges } from "./hasChanges";
 import type { Ticket, TicketChanges } from "./ticket";
 import { TicketForm } from "./TicketForm";
