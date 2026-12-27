@@ -1,34 +1,38 @@
 import { type FormEvent, useState } from "react";
-import { Button } from "../../components/Button/Button";
-import "./AddTicketForm.css";
+import { Button } from "../Button/Button";
+import "./AddForm.css";
 
-interface AddTicketFormProps {
-  /** Rejects with a message to show if the ticket can't be created. */
-  onAdd: (title: string) => Promise<void>;
+interface AddFormProps {
+  /** What the closed button says, such as "Add ticket". */
+  label: string;
+  /** What to type, such as "Ticket title". */
+  inputLabel: string;
+  /** Rejects with a message to show if it can't be added. */
+  onAdd: (text: string) => Promise<void>;
 }
 
-/** A button that opens into a title box, and stays open to add several in a row. */
-export function AddTicketForm({ onAdd }: AddTicketFormProps) {
+/** A button that opens into a text box, and stays open to add several in a row. */
+export function AddForm({ label, inputLabel, onAdd }: AddFormProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   function close() {
     setIsOpen(false);
-    setTitle("");
+    setText("");
     setError(null);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    // A second Enter while saving would add the ticket twice.
+    // A second Enter while saving would add it twice.
     if (isSaving) return;
     setIsSaving(true);
     setError(null);
     try {
-      await onAdd(title);
-      setTitle("");
+      await onAdd(text);
+      setText("");
     } catch (reason) {
       setError(String(reason));
     } finally {
@@ -40,31 +44,31 @@ export function AddTicketForm({ onAdd }: AddTicketFormProps) {
     return (
       <button
         type="button"
-        className="add-ticket-open"
+        className="add-form-open"
         onClick={() => setIsOpen(true)}
       >
-        Add ticket
+        {label}
       </button>
     );
   }
 
   return (
-    <form className="add-ticket-form" onSubmit={submit}>
+    <form className="add-form" onSubmit={submit}>
       <input
         autoFocus
         required
-        aria-label="Ticket title"
-        placeholder="Ticket title"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
+        aria-label={inputLabel}
+        placeholder={inputLabel}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => event.key === "Escape" && close()}
       />
       {error && (
-        <p className="add-ticket-error" role="alert">
+        <p className="add-form-error" role="alert">
           {error}
         </p>
       )}
-      <div className="add-ticket-actions">
+      <div className="add-form-actions">
         <Button type="submit" variant="primary">
           Add
         </Button>

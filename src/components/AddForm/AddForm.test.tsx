@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { AddTicketForm } from "./AddTicketForm";
+import { AddForm } from "./AddForm";
 
-test("stays open and empty after adding, ready for the next ticket", async () => {
+test("stays open and empty after adding, ready for the next one", async () => {
   const user = userEvent.setup();
   const onAdd = vi.fn().mockResolvedValue(undefined);
-  render(<AddTicketForm onAdd={onAdd} />);
+  render(<AddForm label="Add ticket" inputLabel="Ticket title" onAdd={onAdd} />);
 
   await user.click(screen.getByRole("button", { name: "Add ticket" }));
   await user.keyboard("First{Enter}");
@@ -16,10 +16,10 @@ test("stays open and empty after adding, ready for the next ticket", async () =>
   expect(screen.getByLabelText("Ticket title")).toHaveValue("");
 });
 
-test("keeps the title when the ticket is refused", async () => {
+test("keeps the text when it is refused", async () => {
   const user = userEvent.setup();
   const onAdd = vi.fn().mockRejectedValue("That column no longer exists.");
-  render(<AddTicketForm onAdd={onAdd} />);
+  render(<AddForm label="Add ticket" inputLabel="Ticket title" onAdd={onAdd} />);
 
   await user.click(screen.getByRole("button", { name: "Add ticket" }));
   await user.keyboard("First{Enter}");
@@ -32,7 +32,7 @@ test("keeps the title when the ticket is refused", async () => {
 
 test("Escape closes it", async () => {
   const user = userEvent.setup();
-  render(<AddTicketForm onAdd={vi.fn()} />);
+  render(<AddForm label="Add ticket" inputLabel="Ticket title" onAdd={vi.fn()} />);
 
   await user.click(screen.getByRole("button", { name: "Add ticket" }));
   await user.keyboard("First{Escape}");

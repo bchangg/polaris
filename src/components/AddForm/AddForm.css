@@ -1,4 +1,4 @@
-.add-ticket-open {
+.add-form-open {
   width: 100%;
   padding: 7px 8px;
   border: 0;
@@ -8,17 +8,17 @@
   text-align: left;
 }
 
-.add-ticket-open:hover {
+.add-form-open:hover {
   background: var(--border);
   color: var(--text);
 }
 
-.add-ticket-form {
+.add-form {
   display: grid;
   gap: 8px;
 }
 
-.add-ticket-form input {
+.add-form input {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--border);
@@ -26,11 +26,11 @@
   background: var(--background);
 }
 
-.add-ticket-error {
+.add-form-error {
   color: var(--danger);
 }
 
-.add-ticket-actions {
+.add-form-actions {
   display: flex;
   gap: 8px;
 }

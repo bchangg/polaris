@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { AddForm } from "../../components/AddForm/AddForm";
 import { useLabels } from "../labels/useLabels";
 import type { Project } from "../projects/project";
-import { AddTicketForm } from "../tickets/AddTicketForm";
 import type { Ticket } from "../tickets/ticket";
 import { TicketCard } from "../tickets/TicketCard";
 import { TicketDialog } from "../tickets/TicketDialog";
@@ -67,7 +67,9 @@ export function Board({ project }: { project: Project }) {
                   column={column}
                   ticketIds={inColumn.map((ticket) => ticket.id)}
                   footer={
-                    <AddTicketForm
+                    <AddForm
+                      label="Add ticket"
+                      inputLabel="Ticket title"
                       onAdd={(title) => addTicket(column.id, title)}
                     />
                   }
