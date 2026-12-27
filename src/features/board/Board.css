@@ -24,12 +24,3 @@
   padding: 0 20px 16px;
   color: var(--danger);
 }
-
-.board-columns {
-  display: flex;
-  flex: 1;
-  gap: 12px;
-  min-height: 0;
-  padding: 0 20px 20px;
-  overflow-x: auto;
-}
