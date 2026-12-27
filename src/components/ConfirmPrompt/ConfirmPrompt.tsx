@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "../Button/Button";
 import "./ConfirmPrompt.css";
 
@@ -8,6 +8,8 @@ interface ConfirmPromptProps {
   /** May reject with a message to show. */
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
+  /** Anything to choose before confirming. */
+  children?: ReactNode;
 }
 
 /** Asks before something that can't be undone. */
@@ -16,6 +18,7 @@ export function ConfirmPrompt({
   confirmLabel,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmPromptProps) {
   const [error, setError] = useState<string | null>(null);
 
@@ -31,8 +34,9 @@ export function ConfirmPrompt({
   return (
     <div className="confirm-prompt" role="group" aria-label={question}>
       <p>{question}</p>
+      {children}
       {error && <p role="alert">{error}</p>}
-      <div>
+      <div className="confirm-prompt-actions">
         <Button autoFocus onClick={onCancel}>
           Go back
         </Button>

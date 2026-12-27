@@ -14,6 +14,8 @@ interface BoardColumnsProps {
   tickets: Ticket[];
   labels: Label[];
   projectKey: string;
+  onAddColumn: (name: string) => Promise<void>;
+  onEditColumn: (id: string) => void;
   onAddTicket: (columnId: string, title: string) => Promise<void>;
   onOpenTicket: (id: string) => void;
   onMoveTicket: (move: TicketMove) => void;
@@ -25,6 +27,8 @@ export function BoardColumns({
   tickets,
   labels,
   projectKey,
+  onAddColumn,
+  onEditColumn,
   onAddTicket,
   onOpenTicket,
   onMoveTicket,
@@ -56,6 +60,7 @@ export function BoardColumns({
               <BoardColumn
                 key={column.id}
                 column={column}
+                onEdit={() => onEditColumn(column.id)}
                 ticketIds={inColumn.map((ticket) => ticket.id)}
                 footer={
                   <AddForm
@@ -71,6 +76,13 @@ export function BoardColumns({
               </BoardColumn>
             );
           })}
+          <div className="board-columns-add">
+            <AddForm
+              label="Add column"
+              inputLabel="Column name"
+              onAdd={onAddColumn}
+            />
+          </div>
         </div>
       )}
     </TicketDragArea>

@@ -57,6 +57,16 @@ export function useTickets(projectId: string) {
     setSavedTickets((current) => current.filter((ticket) => ticket.id !== id));
   }
 
+  /** Makes a change that also affects tickets, in turn with theirs, and reloads them. */
+  function reloadAfter(change: () => Promise<void>) {
+    return save(async () => {
+      await change();
+      await api
+        .listTickets(projectId)
+        .then(setSavedTickets, (reason) => setError(String(reason)));
+    });
+  }
+
   return {
     tickets: unsavedMoves.reduce(withMove, savedTickets),
     error,
@@ -65,5 +75,6 @@ export function useTickets(projectId: string) {
     saveTicket,
     moveTicket,
     removeTicket,
+    reloadAfter,
   };
 }

@@ -1,6 +1,6 @@
 .board-column {
   display: flex;
-  flex: 1 0 220px;
+  flex: 1 0 190px;
   flex-direction: column;
   gap: 8px;
   max-width: 340px;
@@ -10,9 +10,32 @@
   background: var(--surface);
 }
 
-.board-column h2 {
+.board-column-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   padding: 0 2px;
+}
+
+.board-column-header h2 {
+  min-width: 0;
   font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.board-column-header button {
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.board-column-header button:hover {
+  background: var(--border);
+  color: var(--text);
 }
 
 .board-column ul {

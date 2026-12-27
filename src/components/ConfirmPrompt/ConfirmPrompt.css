@@ -8,14 +8,15 @@
 }
 
 .confirm-prompt p {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .confirm-prompt [role="alert"] {
   color: var(--danger);
 }
 
-.confirm-prompt div {
+.confirm-prompt-actions {
   display: flex;
   gap: 8px;
+  margin-top: 12px;
 }

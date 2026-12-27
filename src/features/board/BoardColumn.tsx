@@ -15,6 +15,7 @@ interface BoardColumnProps {
   children: ReactNode;
   /** Sits below the tickets. */
   footer: ReactNode;
+  onEdit: () => void;
 }
 
 export function BoardColumn({
@@ -22,13 +23,23 @@ export function BoardColumn({
   ticketIds,
   children,
   footer,
+  onEdit,
 }: BoardColumnProps) {
   // Lets a ticket be dropped in a column that has none.
   const { setNodeRef } = useDroppable({ id: column.id });
 
   return (
     <section ref={setNodeRef} className="board-column" aria-label={column.name}>
-      <h2>{column.name}</h2>
+      <header className="board-column-header">
+        <h2>{column.name}</h2>
+        <button
+          type="button"
+          aria-label={`Edit column ${column.name}`}
+          onClick={onEdit}
+        >
+          Edit
+        </button>
+      </header>
       <SortableContext
         id={column.id}
         items={ticketIds}

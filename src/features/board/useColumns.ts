@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { listColumns } from "./boardApi";
+import * as api from "./boardApi";
 import type { Column } from "./column";
 
-/** Loads a project's columns, from left to right. */
+/** Loads and changes a project's columns, from left to right. */
 export function useColumns(projectId: string) {
   const [columns, setColumns] = useState<Column[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    listColumns(projectId).then(
+    api.listColumns(projectId).then(
       (loaded) => isCurrent && setColumns(loaded),
       (reason) => isCurrent && setError(String(reason)),
     );
@@ -18,5 +18,21 @@ export function useColumns(projectId: string) {
     };
   }, [projectId]);
 
-  return { columns, error };
+  async function change(save: () => Promise<unknown>) {
+    await save();
+    setColumns(await api.listColumns(projectId));
+  }
+
+  return {
+    columns,
+    error,
+    addColumn: (name: string) =>
+      change(() => api.createColumn(projectId, name)),
+    renameColumn: (id: string, name: string) =>
+      change(() => api.renameColumn(id, name)),
+    moveColumn: (id: string, index: number) =>
+      change(() => api.moveColumn(id, index)),
+    removeColumn: (id: string, moveTicketsTo: string | null) =>
+      change(() => api.deleteColumn(id, moveTicketsTo)),
+  };
 }
